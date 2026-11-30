@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Help! · Ubicación en vivo</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="brand">Help<b>!</b></div>
+  <div id="head" class="card"><p class="muted">…</p></div>
+  <div id="map"></div>
+  <div id="actions"></div>
+  <p class="small muted" id="foot"></p>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script src="config.js"></script>
+<script>
+// Mapa en vivo de una alerta o salida. El token va después del # para que no quede en registros de servidores.
+(() => {
+  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const token = location.hash.slice(1);
+  const demo = !C.supabaseUrl || token.startsWith('demo');
+  const T = es ? {
+    help: 'PIDE AYUDA', trip: 'De salida', ended: 'Terminó', updated: 'Actualizado', battery: 'Batería',
+    call: 'Llamar a', police: 'Llamar al 133 (Carabineros)', maps: 'Abrir en Google Maps', apple: 'Apple Maps',
+    notFound: 'Este link no existe o ya venció. Los links vencen 24 horas después de que termina la alerta o la salida.',
+    helpText: 'compartió su ubicación en vivo contigo porque pidió ayuda. Llámale y, si crees que está en peligro, llama al 133.',
+    tripText: 'comparte su ubicación contigo mientras sale.', endedText: 'ya terminó de compartir. Esta es su última ubicación conocida.',
+    back: 'Vuelve a las', dest: 'Va a', agoNow: 'hace un momento', agoMin: 'hace {n} min', agoHour: 'hace {n} h',
+    foot: 'La página se actualiza sola cada 10 segundos. Help! no es un servicio de emergencia.', demo: 'Modo demo: ubicación simulada.'
+  } : {
+    help: 'NEEDS HELP', trip: 'Out', ended: 'Ended', updated: 'Updated', battery: 'Battery',
+    call: 'Call', police: 'Call emergency services', maps: 'Open in Google Maps', apple: 'Apple Maps',
+    notFound: 'This link doesn\'t exist or has expired. Links expire 24 hours after the alert or outing ends.',
+    helpText: 'shared their live location with you because they asked for help. Call them, and if you think they are in danger, call emergency services.',
+    tripText: 'is sharing their location with you while out.', endedText: 'stopped sharing. This is their last known location.',
+    back: 'Back by', dest: 'Heading to', agoNow: 'just now', agoMin: '{n} min ago', agoHour: '{n} h ago',
+    foot: 'This page refreshes every 10 seconds. Help! is not an emergency service.', demo: 'Demo mode: simulated location.'
+  };
+  document.documentElement.lang = es ? 'es' : 'en';
+  const ago = iso => {
+    const s = (Date.now() - new Date(iso).getTime()) / 1000;
+    return s < 60 ? T.agoNow : s < 3600 ? T.agoMin.replace('{n}', Math.round(s / 60)) : T.agoHour.replace('{n}', Math.floor(s / 3600));
+  };
+  const time = iso => new Date(iso).toLocaleTimeString(es ? 'es-CL' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+
+  let map, marker, line, centered = false;
+  // Modo demo: alguien caminando por Providencia.
+  let dLat = -33.4255, dLng = -70.6110; const dTrack = [];
+  function demoData(){
+    dLat += (Math.random() - 0.3) * 0.0004; dLng += (Math.random() - 0.4) * 0.0004; dTrack.push([dLat, dLng]);
+    return { name: 'Sofía', phone: '+56900000000', kind: 'alert', status: 'active', started_at: new Date(Date.now() - 6e5).toISOString(),
+             lat: dLat, lng: dLng, last_at: new Date().toISOString(), battery: 64, track: dTrack };
+  }
+
+  function draw(d){
+    if (!d) {
+      document.getElementById('head').innerHTML = `<p>${T.notFound}</p>`;
+      document.getElementById('map').style.display = 'none';
+      return false;
+    }
+    const ended = d.status !== 'active';
+    const badge = ended ? `<span class="badge safe">✓ ${T.ended}</span>` : d.kind === 'alert' ? `<span class="badge help pulse">🆘 ${T.help}</span>` : `<span class="badge">🚶 ${T.trip}</span>`;
+    const text = ended ? T.endedText : d.kind === 'alert' ? T.helpText : T.tripText;
+    document.getElementById('head').innerHTML = `${badge}<h1 style="margin-top:10px">${esc(d.name || '?')}</h1>
+      <p class="muted">${esc(d.name || '')} ${text}</p>
+      <p class="small muted">${d.last_at ? T.updated + ' ' + ago(d.last_at) : ''}${d.battery != null ? ' · 🔋 ' + d.battery + '%' : ''}
+      ${d.destination ? ' · ' + T.dest + ' ' + esc(d.destination) : ''}${d.expected_end ? ' · ' + T.back + ' ' + time(d.expected_end) : ''}</p>`;
+    const has = d.lat != null;
+    document.getElementById('actions').innerHTML = `
+      ${d.phone ? `<a class="btn ${d.kind === 'alert' && !ended ? 'help' : 'primary'}" href="tel:${esc(d.phone)}">📞 ${T.call} ${esc(d.name || '')}</a>` : ''}
+      ${has ? `<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=${d.lat},${d.lng}">🧭 ${T.maps}</a>
+        <a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${d.lat},${d.lng}">${T.apple}</a></div>` : ''}
+      ${d.kind === 'alert' && !ended ? `<a class="btn" href="tel:133">🚓 ${T.police}</a>` : ''}`;
+    if (!has) return true;
+    if (!map) {
+      map = L.map('map').setView([d.lat, d.lng], 16);
+      L.tileLayer(C.mapTiles, { maxZoom: 19, attribution: C.mapAttribution }).addTo(map);
+    }
+    const icon = L.divIcon({ className: '', html: `<div class="pin ${d.kind === 'alert' ? 'pulse' : 'trip'}">${esc((d.name || '?')[0].toUpperCase())}</div>`, iconSize: [38, 38], iconAnchor: [19, 19] });
+    if (!marker) marker = L.marker([d.lat, d.lng], { icon }).addTo(map); else { marker.setLatLng([d.lat, d.lng]); marker.setIcon(icon); }
+    const pts = (d.track || []).filter(p => p && p.length === 2);
+    if (pts.length > 1) { if (line) line.setLatLngs(pts); else line = L.polyline(pts, { color: '#ff3b5c', weight: 4, opacity: .7 }).addTo(map); }
+    if (!centered) { map.setView([d.lat, d.lng], 16); centered = true; } else if (!ended) map.panTo([d.lat, d.lng]);
+    return !ended;
+  }
+
+  let viewed = false;
+  async function tick(){
+    let d = null;
+    try { d = demo ? demoData() : await rpc('live_by_token', { p_token: token }); } catch (e) { console.warn(e); return; }
+    const keepGoing = draw(d);
+    if (d && !demo && !viewed) { viewed = true; rpc('mark_view', { p_token: token, p_label: 'link' }).catch(() => {}); }
+    if (!keepGoing) clearInterval(timer);
+  }
+  document.getElementById('foot').textContent = T.foot + (demo ? ' ' + T.demo : '');
+  const timer = setInterval(tick, 10000);
+  tick();
+})();
+</script>
+</body>
+</html>

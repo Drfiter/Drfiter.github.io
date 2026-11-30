@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Help! · Unirse a un grupo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="brand">Help<b>!</b></div>
+  <div class="card" id="box"><p class="muted">…</p></div>
+</main>
+<script src="config.js"></script>
+<script>
+// Invitación a un grupo: abre la app con el código (o explica cómo usarlo).
+(() => {
+  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const code = location.hash.slice(1);
+  const demo = !C.supabaseUrl;
+  const T = es ? {
+    title: (g, o) => `${o} te invita al grupo “${g}”`,
+    what: 'En Help! el grupo se ve en el mapa mientras alguien comparte una salida, y si alguien pide ayuda, todo el grupo recibe la alerta.',
+    open: 'Unirme en la app Help!', get: 'Descargar Help!', code: 'Si la app no se abre, entra a Mapa → "Unirme con código" y escribe:',
+    invalid: 'Este grupo no existe o el código cambió.', error: 'No pudimos conectarnos. Intenta de nuevo.'
+  } : {
+    title: (g, o) => `${o} invites you to “${g}”`,
+    what: 'In Help!, the group sees each other on the map while someone shares an outing, and if someone asks for help, the whole group gets the alert.',
+    open: 'Join in the Help! app', get: 'Download Help!', code: 'If the app doesn\'t open, go to Map → "Join with code" and type:',
+    invalid: 'This group doesn\'t exist or the code changed.', error: 'We couldn\'t connect. Please try again.'
+  };
+  document.documentElement.lang = es ? 'es' : 'en';
+  const box = document.getElementById('box');
+  (async () => {
+    let info;
+    try { info = demo ? { name: 'Viernes con las chiquillas', owner_name: 'Cami', members: 4 } : await rpc('group_invite_info', { p_code: code }); }
+    catch { box.innerHTML = `<p>${T.error}</p>`; return; }
+    if (!info) { box.innerHTML = `<p>${T.invalid}</p>`; return; }
+    box.innerHTML = `<h1>${esc(T.title(info.name, info.owner_name || '?'))}</h1><p class="muted">${T.what}</p>
+      <a class="btn primary" href="${C.urlScheme}://grupo/${encodeURIComponent(code)}">${T.open}</a>
+      ${C.appStoreUrl ? `<a class="btn" href="${C.appStoreUrl}">${T.get}</a>` : ''}
+      <p class="small muted" style="margin-top:18px">${T.code}</p><p style="font-size:24px;font-weight:800;letter-spacing:2px">${esc(code)}</p>`;
+  })();
+})();
+</script>
+</body>
+</html>

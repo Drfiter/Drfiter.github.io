@@ -1,0 +1,29 @@
+:root { --bg: #14121a; --panel: #1f1c27; --panel-2: #2a2634; --line: #3a3546; --text: #f4f1f8; --muted: #a39cb3; --help: #ff3b5c; --safe: #2fd07d; --accent: #8b7bff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 24px 0 6px; }
+a { color: var(--accent); }
+.brand { font-weight: 800; font-size: 22px; margin-bottom: 18px; }
+.brand b { color: var(--help); }
+.card { background: var(--panel); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; text-decoration: none; color: var(--text); background: var(--panel-2); cursor: pointer; margin-top: 10px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.help { background: var(--help); color: #fff; }
+.btn.safe { background: var(--safe); color: #062413; }
+.row { display: flex; gap: 10px; }
+.row .btn { flex: 1; }
+.badge { display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--panel-2); }
+.badge.help { background: var(--help); color: #fff; }
+.badge.safe { background: #173d2a; color: var(--safe); }
+#map { height: 52vh; min-height: 280px; border-radius: 18px; overflow: hidden; margin: 14px 0; background: #222; }
+.pin { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; border: 3px solid #fff; background: var(--help); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.pin.trip { background: var(--accent); }
+@keyframes pulse { 50% { opacity: .5; } }
+.pulse { animation: pulse 1.2s infinite; }
+.legal section { background: var(--panel); border-radius: 18px; padding: 20px; margin-bottom: 20px; }
+.legal li { margin: 6px 0; }
+nav { display: flex; gap: 16px; font-weight: 600; margin-bottom: 12px; }

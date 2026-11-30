@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Help! · Invitación</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="brand">Help<b>!</b></div>
+  <div class="card" id="box"><p class="muted">…</p></div>
+</main>
+<script src="config.js"></script>
+<script>
+// Aceptar ser contacto de emergencia de alguien. No necesita cuenta; desde la app además llegan notificaciones.
+(() => {
+  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const token = location.hash.slice(1);
+  const demo = !C.supabaseUrl || token.startsWith('demo');
+  const T = es ? {
+    title: n => `${n} te eligió como contacto de emergencia`,
+    what: 'Si algún día aprieta el botón HELP, te llegará un SMS o WhatsApp con un link a su ubicación en vivo. Nada más: no verás su ubicación en otros momentos y no te pedimos datos.',
+    accept: 'Aceptar', accepted: '✓ Listo. Ya eres su contacto de emergencia.',
+    app: '¿Tienes iPhone? Con la app Help! te llega una notificación al instante, aunque no veas el SMS.',
+    open: 'Abrir en la app Help!', get: 'Descargar Help!', invalid: 'Esta invitación no existe o ya no es válida.', error: 'No pudimos conectarnos. Intenta de nuevo.'
+  } : {
+    title: n => `${n} chose you as an emergency contact`,
+    what: 'If they ever press the HELP button, you will get an SMS or WhatsApp with a link to their live location. That\'s all: you won\'t see their location at other times and we don\'t ask for your data.',
+    accept: 'Accept', accepted: '✓ Done. You are now their emergency contact.',
+    app: 'Have an iPhone? With the Help! app you get an instant notification, even if you miss the SMS.',
+    open: 'Open in the Help! app', get: 'Download Help!', invalid: 'This invite doesn\'t exist or is no longer valid.', error: 'We couldn\'t connect. Please try again.'
+  };
+  document.documentElement.lang = es ? 'es' : 'en';
+  const box = document.getElementById('box');
+  const appLinks = () => `<p class="small muted" style="margin-top:18px">${T.app}</p>
+    <a class="btn" href="${C.urlScheme}://contacto/${encodeURIComponent(token)}">${T.open}</a>
+    ${C.appStoreUrl ? `<a class="btn" href="${C.appStoreUrl}">${T.get}</a>` : ''}`;
+
+  async function load(){
+    let info;
+    try { info = demo ? { owner_name: 'Sofía', accepted: false } : await rpc('contact_invite_info', { p_token: token }); }
+    catch { box.innerHTML = `<p>${T.error}</p>`; return; }
+    if (!info) { box.innerHTML = `<p>${T.invalid}</p>`; return; }
+    box.innerHTML = `<h1>${esc(T.title(info.owner_name || '?'))}</h1><p class="muted">${T.what}</p>
+      ${info.accepted ? `<p><b>${T.accepted}</b></p>` : `<button class="btn primary" id="ok">${T.accept}</button>`}${appLinks()}`;
+    const ok = document.getElementById('ok');
+    if (ok) ok.onclick = async () => {
+      ok.disabled = true;
+      try { if (!demo) await rpc('accept_contact_invite', { p_token: token }); ok.outerHTML = `<p><b>${T.accepted}</b></p>`; }
+      catch { ok.disabled = false; alert(T.error); }
+    };
+  }
+  load();
+})();
+</script>
+</body>
+</html>
