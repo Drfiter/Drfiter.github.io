@@ -1,7 +1,7 @@
 // Mismos datos públicos de Supabase que www/config.js. Vacíos = modo demo.
 window.WEB_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://vmklwhdadhpjiypynqgm.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZta2x3aGRhZGhwaml5cHlucWdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDU5NzYsImV4cCI6MjExMTY4MTk3Nn0.5vLPoRyJDReck_JivfBJNl_VLb4vk3Htxkq7kGn_V3s',
   // Link de Help! en la App Store (cuando esté publicada).
   appStoreUrl: '',
   urlScheme: 'helpsos',
