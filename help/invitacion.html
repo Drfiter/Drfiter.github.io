@@ -17,7 +17,7 @@
 <script>
 // Aceptar ser contacto de emergencia de alguien. No necesita cuenta; desde la app además llegan notificaciones.
 (() => {
-  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const C = window.WEB_CONFIG, es = window.ES, pt = (navigator.language || '').toLowerCase().startsWith('pt'), esc = window.esc;
   const token = location.hash.slice(1);
   const demo = !C.supabaseUrl || token.startsWith('demo');
   const T = es ? {
@@ -26,6 +26,12 @@
     accept: 'Aceptar', accepted: '✓ Listo. Ya eres su contacto de emergencia.',
     app: '¿Tienes iPhone? Con la app Help! te llega una notificación al instante, aunque no veas el SMS.',
     open: 'Abrir en la app Help!', get: 'Descargar Help!', invalid: 'Esta invitación no existe o ya no es válida.', error: 'No pudimos conectarnos. Intenta de nuevo.'
+  } : pt ? {
+    title: n => `${n} escolheu você como contato de emergência`,
+    what: 'Se um dia a pessoa apertar o botão HELP, você vai receber um SMS ou WhatsApp com um link para a localização dela em tempo real. Só isso: você não verá a localização dela em outros momentos e não pedimos seus dados.',
+    accept: 'Aceitar', accepted: '✓ Pronto. Agora você é contato de emergência dessa pessoa.',
+    app: 'Tem iPhone? Com o app Help! você recebe uma notificação na hora, mesmo que não veja o SMS.',
+    open: 'Abrir no app Help!', get: 'Baixar o Help!', invalid: 'Este convite não existe ou não é mais válido.', error: 'Não conseguimos conectar. Tente de novo.'
   } : {
     title: n => `${n} chose you as an emergency contact`,
     what: 'If they ever press the HELP button, you will get an SMS or WhatsApp with a link to their live location. That\'s all: you won\'t see their location at other times and we don\'t ask for your data.',
@@ -33,7 +39,7 @@
     app: 'Have an iPhone? With the Help! app you get an instant notification, even if you miss the SMS.',
     open: 'Open in the Help! app', get: 'Download Help!', invalid: 'This invite doesn\'t exist or is no longer valid.', error: 'We couldn\'t connect. Please try again.'
   };
-  document.documentElement.lang = es ? 'es' : 'en';
+  document.documentElement.lang = es ? 'es' : pt ? 'pt-BR' : 'en';
   const box = document.getElementById('box');
   const appLinks = () => `<p class="small muted" style="margin-top:18px">${T.app}</p>
     <a class="btn" href="${C.urlScheme}://contacto/${encodeURIComponent(token)}">${T.open}</a>

@@ -17,7 +17,7 @@
 <script>
 // Invitación a un grupo: abre la app con el código (o explica cómo usarlo).
 (() => {
-  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const C = window.WEB_CONFIG, es = window.ES, pt = (navigator.language || '').toLowerCase().startsWith('pt'), esc = window.esc;
   const code = location.hash.slice(1);
   const demo = !C.supabaseUrl;
   const T = es ? {
@@ -25,13 +25,18 @@
     what: 'En Help! el grupo se ve en el mapa mientras alguien comparte una salida, y si alguien pide ayuda, todo el grupo recibe la alerta.',
     open: 'Unirme en la app Help!', get: 'Descargar Help!', code: 'Si la app no se abre, entra a Mapa → "Unirme con código" y escribe:',
     invalid: 'Este grupo no existe o el código cambió.', error: 'No pudimos conectarnos. Intenta de nuevo.'
+  } : pt ? {
+    title: (g, o) => `${o} convidou você para o grupo “${g}”`,
+    what: 'No Help!, o grupo aparece no mapa enquanto alguém compartilha uma saída, e se alguém pedir ajuda, o grupo inteiro recebe o alerta.',
+    open: 'Entrar pelo app Help!', get: 'Baixar o Help!', code: 'Se o app não abrir, vá em Mapa → "Entrar com código" e digite:',
+    invalid: 'Este grupo não existe ou o código mudou.', error: 'Não conseguimos conectar. Tente de novo.'
   } : {
     title: (g, o) => `${o} invites you to “${g}”`,
     what: 'In Help!, the group sees each other on the map while someone shares an outing, and if someone asks for help, the whole group gets the alert.',
     open: 'Join in the Help! app', get: 'Download Help!', code: 'If the app doesn\'t open, go to Map → "Join with code" and type:',
     invalid: 'This group doesn\'t exist or the code changed.', error: 'We couldn\'t connect. Please try again.'
   };
-  document.documentElement.lang = es ? 'es' : 'en';
+  document.documentElement.lang = es ? 'es' : pt ? 'pt-BR' : 'en';
   const box = document.getElementById('box');
   (async () => {
     let info;

@@ -22,7 +22,7 @@
 <script>
 // Mapa en vivo de una alerta o salida. El token va después del # para que no quede en registros de servidores.
 (() => {
-  const C = window.WEB_CONFIG, es = window.ES, esc = window.esc;
+  const C = window.WEB_CONFIG, es = window.ES, pt = (navigator.language || '').toLowerCase().startsWith('pt'), esc = window.esc;
   const token = location.hash.slice(1);
   const demo = !C.supabaseUrl || token.startsWith('demo');
   const T = es ? {
@@ -33,6 +33,14 @@
     tripText: 'comparte su ubicación contigo mientras sale.', endedText: 'ya terminó de compartir. Esta es su última ubicación conocida.',
     back: 'Vuelve a las', dest: 'Va a', agoNow: 'hace un momento', agoMin: 'hace {n} min', agoHour: 'hace {n} h',
     foot: 'La página se actualiza sola cada 10 segundos. Help! no es un servicio de emergencia.', demo: 'Modo demo: ubicación simulada.'
+  } : pt ? {
+    help: 'PRECISA DE AJUDA', trip: 'Fora de casa', ended: 'Terminou', updated: 'Atualizado', battery: 'Bateria',
+    call: 'Ligar para', police: 'Ligar para o 190 (Polícia)', maps: 'Abrir no Google Maps', apple: 'Apple Maps',
+    notFound: 'Este link não existe ou já expirou. Os links expiram 24 horas depois que o alerta ou a saída termina.',
+    helpText: 'compartilhou a localização em tempo real com você porque pediu ajuda. Ligue e, se achar que a pessoa está em perigo, ligue para o 190.',
+    tripText: 'está compartilhando a localização com você durante a saída.', endedText: 'parou de compartilhar. Esta é a última localização conhecida.',
+    back: 'Volta às', dest: 'Indo para', agoNow: 'agora há pouco', agoMin: 'há {n} min', agoHour: 'há {n} h',
+    foot: 'A página se atualiza sozinha a cada 10 segundos. O Help! não é um serviço de emergência.', demo: 'Modo demo: localização simulada.'
   } : {
     help: 'NEEDS HELP', trip: 'Out', ended: 'Ended', updated: 'Updated', battery: 'Battery',
     call: 'Call', police: 'Call emergency services', maps: 'Open in Google Maps', apple: 'Apple Maps',
@@ -42,12 +50,12 @@
     back: 'Back by', dest: 'Heading to', agoNow: 'just now', agoMin: '{n} min ago', agoHour: '{n} h ago',
     foot: 'This page refreshes every 10 seconds. Help! is not an emergency service.', demo: 'Demo mode: simulated location.'
   };
-  document.documentElement.lang = es ? 'es' : 'en';
+  document.documentElement.lang = es ? 'es' : pt ? 'pt-BR' : 'en';
   const ago = iso => {
     const s = (Date.now() - new Date(iso).getTime()) / 1000;
     return s < 60 ? T.agoNow : s < 3600 ? T.agoMin.replace('{n}', Math.round(s / 60)) : T.agoHour.replace('{n}', Math.floor(s / 3600));
   };
-  const time = iso => new Date(iso).toLocaleTimeString(es ? 'es-CL' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+  const time = iso => new Date(iso).toLocaleTimeString(es ? 'es-CL' : pt ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 
   let map, marker, line, centered = false;
   // Modo demo: alguien caminando por Providencia.
@@ -76,7 +84,7 @@
       ${d.phone ? `<a class="btn ${d.kind === 'alert' && !ended ? 'help' : 'primary'}" href="tel:${esc(d.phone)}">📞 ${T.call} ${esc(d.name || '')}</a>` : ''}
       ${has ? `<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=${d.lat},${d.lng}">🧭 ${T.maps}</a>
         <a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${d.lat},${d.lng}">${T.apple}</a></div>` : ''}
-      ${d.kind === 'alert' && !ended ? `<a class="btn" href="tel:133">🚓 ${T.police}</a>` : ''}`;
+      ${d.kind === 'alert' && !ended ? `<a class="btn" href="tel:${pt ? 190 : 133}">🚓 ${T.police}</a>` : ''}`;
     if (!has) return true;
     if (!map) {
       map = L.map('map').setView([d.lat, d.lng], 16);
