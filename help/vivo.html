@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Help! · Ubicación en vivo</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,6 +19,8 @@
   <p class="small muted" id="foot"></p>
 </main>
 <script src="vendor/leaflet.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/leaflet-maplibre-gl.js"></script>
 <script src="config.js"></script>
 <script>
 // Mapa en vivo de una alerta o salida. El token va después del # para que no quede en registros de servidores.
@@ -88,7 +91,7 @@
     if (!has) return true;
     if (!map) {
       map = L.map('map').setView([d.lat, d.lng], 16);
-      L.tileLayer(C.mapTiles, { maxZoom: 19, attribution: C.mapAttribution }).addTo(map);
+      L.maplibreGL({ style: C.mapStyle, attribution: C.mapAttribution }).addTo(map);
     }
     const icon = L.divIcon({ className: '', html: `<div class="pin ${d.kind === 'alert' ? 'pulse' : 'trip'}">${esc((d.name || '?')[0].toUpperCase())}</div>`, iconSize: [38, 38], iconAnchor: [19, 19] });
     if (!marker) marker = L.marker([d.lat, d.lng], { icon }).addTo(map); else { marker.setLatLng([d.lat, d.lng]); marker.setIcon(icon); }
@@ -99,9 +102,19 @@
   }
 
   let viewed = false;
+  // El recorrido se pide completo una vez; después solo los puntos nuevos (desde trackAt).
+  let track = [], trackAt = null;
+  async function live(){
+    const d = await rpc('live_by_token', trackAt ? { p_token: token, p_since: trackAt } : { p_token: token });
+    if (!d) return d;
+    if (d.track_at === undefined) return d; // servidor anterior: siempre manda el recorrido completo
+    track = (trackAt ? track.concat(d.track || []) : d.track || []).slice(-300);
+    trackAt = d.track_at || trackAt;
+    return Object.assign(d, { track });
+  }
   async function tick(){
     let d = null;
-    try { d = demo ? demoData() : await rpc('live_by_token', { p_token: token }); } catch (e) { console.warn(e); return; }
+    try { d = demo ? demoData() : await live(); } catch (e) { console.warn(e); return; }
     const keepGoing = draw(d);
     if (d && !demo && !viewed) { viewed = true; rpc('mark_view', { p_token: token, p_label: 'link' }).catch(() => {}); }
     if (!keepGoing) clearInterval(timer);
