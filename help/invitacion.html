@@ -24,24 +24,30 @@
     title: n => `${n} te eligió como contacto de emergencia`,
     what: 'Si algún día aprieta el botón HELP, te llegará un SMS o WhatsApp con un link a su ubicación en vivo. Nada más: no verás su ubicación en otros momentos y no te pedimos datos.',
     accept: 'Aceptar', accepted: '✓ Listo. Ya eres su contacto de emergencia.',
-    app: '¿Tienes iPhone? Con la app Help! te llega una notificación al instante, aunque no veas el SMS.',
+    app: 'Con la app Help! (iPhone o Android) te llega una notificación al instante, aunque no veas el SMS.',
+    tg: 'Recibir sus alertas por Telegram', tgHint: '¿Usas Telegram? Te llegará un mensaje automático con su ubicación si pide ayuda, aunque no tengas la app. Es gratis.',
     open: 'Abrir en la app Help!', get: 'Descargar Help!', invalid: 'Esta invitación no existe o ya no es válida.', error: 'No pudimos conectarnos. Intenta de nuevo.'
   } : pt ? {
     title: n => `${n} escolheu você como contato de emergência`,
     what: 'Se um dia a pessoa apertar o botão HELP, você vai receber um SMS ou WhatsApp com um link para a localização dela em tempo real. Só isso: você não verá a localização dela em outros momentos e não pedimos seus dados.',
     accept: 'Aceitar', accepted: '✓ Pronto. Agora você é contato de emergência dessa pessoa.',
-    app: 'Tem iPhone? Com o app Help! você recebe uma notificação na hora, mesmo que não veja o SMS.',
+    app: 'Com o app Help! (iPhone ou Android) você recebe uma notificação na hora, mesmo que não veja o SMS.',
+    tg: 'Receber os alertas pelo Telegram', tgHint: 'Usa o Telegram? Você vai receber uma mensagem automática com a localização se a pessoa pedir ajuda, mesmo sem o app. É grátis.',
     open: 'Abrir no app Help!', get: 'Baixar o Help!', invalid: 'Este convite não existe ou não é mais válido.', error: 'Não conseguimos conectar. Tente de novo.'
   } : {
     title: n => `${n} chose you as an emergency contact`,
     what: 'If they ever press the HELP button, you will get an SMS or WhatsApp with a link to their live location. That\'s all: you won\'t see their location at other times and we don\'t ask for your data.',
     accept: 'Accept', accepted: '✓ Done. You are now their emergency contact.',
-    app: 'Have an iPhone? With the Help! app you get an instant notification, even if you miss the SMS.',
+    app: 'With the Help! app (iPhone or Android) you get an instant notification, even if you miss the SMS.',
+    tg: 'Get their alerts on Telegram', tgHint: 'Use Telegram? You will get an automatic message with their location if they ask for help, even without the app. It is free.',
     open: 'Open in the Help! app', get: 'Download Help!', invalid: 'This invite doesn\'t exist or is no longer valid.', error: 'We couldn\'t connect. Please try again.'
   };
   document.documentElement.lang = es ? 'es' : pt ? 'pt-BR' : 'en';
   const box = document.getElementById('box');
-  const appLinks = () => `<p class="small muted" style="margin-top:18px">${T.app}</p>
+  // Telegram (gratis): el bot recibe el token de esta invitación y desde ahí envía las alertas.
+  const telegram = () => C.telegramBot && /^[a-f0-9]{32}$/.test(token) ? `<p class="small muted" style="margin-top:18px">${T.tgHint}</p>
+    <a class="btn" href="https://t.me/${encodeURIComponent(C.telegramBot)}?start=${token}" target="_blank" rel="noopener">✈️ ${T.tg}</a>` : '';
+  const appLinks = () => `${telegram()}<p class="small muted" style="margin-top:18px">${T.app}</p>
     <a class="btn" href="${C.urlScheme}://contacto/${encodeURIComponent(token)}">${T.open}</a>
     ${C.appStoreUrl ? `<a class="btn" href="${C.appStoreUrl}">${T.get}</a>` : ''}`;
 

@@ -5,6 +5,8 @@ window.WEB_CONFIG = {
   // Link de Help! en la App Store (cuando esté publicada).
   appStoreUrl: '',
   urlScheme: 'helpsos',
+  // Nombre de usuario del bot de Telegram, sin @ (vacío = no se muestra el botón de Telegram).
+  telegramBot: '',
   // Mapa de OpenFreeMap (igual que www/config.js).
   mapStyle: 'https://tiles.openfreemap.org/styles/liberty',
   mapAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
