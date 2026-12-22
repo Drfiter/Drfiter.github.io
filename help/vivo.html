@@ -33,7 +33,8 @@
     call: 'Llamar a', police: 'Llamar al 133 (Carabineros)', maps: 'Abrir en Google Maps', apple: 'Apple Maps',
     notFound: 'Este link no existe o ya venció. Los links vencen 24 horas después de que termina la alerta o la salida.',
     helpText: 'compartió su ubicación en vivo contigo porque pidió ayuda. Llámale y, si crees que está en peligro, llama al 133.',
-    tripText: 'comparte su ubicación contigo mientras sale.', endedText: 'ya terminó de compartir. Esta es su última ubicación conocida.',
+    tripText: 'comparte su ubicación contigo mientras sale.', endedText: 'ya terminó de compartir su ubicación. Por su privacidad, el mapa ya no se muestra.',
+    duress: '⚠️ Terminó la alerta con su código de coacción: alguien pudo obligarle. La alerta sigue activa.',
     back: 'Vuelve a las', dest: 'Va a', agoNow: 'hace un momento', agoMin: 'hace {n} min', agoHour: 'hace {n} h',
     foot: 'La página se actualiza sola cada 10 segundos. Help! no es un servicio de emergencia.', demo: 'Modo demo: ubicación simulada.'
   } : pt ? {
@@ -41,7 +42,8 @@
     call: 'Ligar para', police: 'Ligar para o 190 (Polícia)', maps: 'Abrir no Google Maps', apple: 'Apple Maps',
     notFound: 'Este link não existe ou já expirou. Os links expiram 24 horas depois que o alerta ou a saída termina.',
     helpText: 'compartilhou a localização em tempo real com você porque pediu ajuda. Ligue e, se achar que a pessoa está em perigo, ligue para o 190.',
-    tripText: 'está compartilhando a localização com você durante a saída.', endedText: 'parou de compartilhar. Esta é a última localização conhecida.',
+    tripText: 'está compartilhando a localização com você durante a saída.', endedText: 'parou de compartilhar a localização. Por privacidade, o mapa não é mais exibido.',
+    duress: '⚠️ Encerrou o alerta com o código de coação: alguém pode ter obrigado. O alerta continua ativo.',
     back: 'Volta às', dest: 'Indo para', agoNow: 'agora há pouco', agoMin: 'há {n} min', agoHour: 'há {n} h',
     foot: 'A página se atualiza sozinha a cada 10 segundos. O Help! não é um serviço de emergência.', demo: 'Modo demo: localização simulada.'
   } : {
@@ -49,7 +51,8 @@
     call: 'Call', police: 'Call emergency services', maps: 'Open in Google Maps', apple: 'Apple Maps',
     notFound: 'This link doesn\'t exist or has expired. Links expire 24 hours after the alert or outing ends.',
     helpText: 'shared their live location with you because they asked for help. Call them, and if you think they are in danger, call emergency services.',
-    tripText: 'is sharing their location with you while out.', endedText: 'stopped sharing. This is their last known location.',
+    tripText: 'is sharing their location with you while out.', endedText: 'stopped sharing their location. For their privacy, the map is no longer shown.',
+    duress: '⚠️ They ended the alert with their duress code: someone may have forced them. The alert is still on.',
     back: 'Back by', dest: 'Heading to', agoNow: 'just now', agoMin: '{n} min ago', agoHour: '{n} h ago',
     foot: 'This page refreshes every 10 seconds. Help! is not an emergency service.', demo: 'Demo mode: simulated location.'
   };
@@ -80,6 +83,7 @@
     const text = ended ? T.endedText : d.kind === 'alert' ? T.helpText : T.tripText;
     document.getElementById('head').innerHTML = `${badge}<h1 style="margin-top:10px">${esc(d.name || '?')}</h1>
       <p class="muted">${esc(d.name || '')} ${text}</p>
+      ${d.duress && !ended ? `<p><b>${T.duress}</b></p>` : ''}
       <p class="small muted">${d.last_at ? T.updated + ' ' + ago(d.last_at) : ''}${d.battery != null ? ' · 🔋 ' + d.battery + '%' : ''}
       ${d.destination ? ' · ' + T.dest + ' ' + esc(d.destination) : ''}${d.expected_end ? ' · ' + T.back + ' ' + time(d.expected_end) : ''}</p>`;
     const has = d.lat != null;
@@ -88,7 +92,9 @@
       ${has ? `<div class="row"><a class="btn" target="_blank" rel="noopener" href="https://maps.google.com/?q=${d.lat},${d.lng}">🧭 ${T.maps}</a>
         <a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${d.lat},${d.lng}">${T.apple}</a></div>` : ''}
       ${d.kind === 'alert' && !ended ? `<a class="btn" href="tel:${pt ? 190 : 133}">🚓 ${T.police}</a>` : ''}`;
-    if (!has) return true;
+    // Terminada: el servidor ya no manda la ubicación, así que no se muestra el mapa.
+    document.getElementById('map').style.display = has ? '' : 'none';
+    if (!has) return !ended;
     if (!map) {
       map = L.map('map').setView([d.lat, d.lng], 16);
       L.maplibreGL({ style: C.mapStyle, attribution: C.mapAttribution }).addTo(map);
